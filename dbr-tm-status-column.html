@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DBR TM Status</title>
+<style>
+  :root{
+    --bg:#eef1f6;--surface:#fff;--surface-2:#f5f7fb;--border:#dde3ec;--border-strong:#c5cddb;
+    --ink:#151c2a;--muted:#5b6675;--faint:#8b95a5;
+    --ilia:#2f6beb;--ilia-soft:#e7effd;--marissa:#2f45c5;--ok:#0e9c69;--warn:#c07a12;--warn-soft:#fbf1e0;
+    --awaiting:#c07a12;--accepted:#0e9c69;--declined:#7a4fd6;--exc:#c0392b;
+    --radius:14px;--shadow:0 1px 2px rgba(17,24,39,.06),0 10px 30px rgba(17,24,39,.07);
+    --ff:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--fm:ui-monospace,SFMono-Regular,Consolas,Menlo,monospace;
+  }
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+    --bg:#0c121c;--surface:#141d29;--surface-2:#0f1722;--border:#27313f;--border-strong:#3a4757;
+    --ink:#e8edf4;--muted:#9aa6b6;--faint:#6b7686;--ilia:#5a8cf5;--ilia-soft:#16243c;--marissa:#6d84ff;--ok:#31c48d;--warn:#e0a23a;--warn-soft:#2a2110;
+    --awaiting:#e0a23a;--accepted:#31c48d;--declined:#a888ee;--exc:#f0736f;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.4);
+  }}
+  :root[data-theme="dark"]{--bg:#0c121c;--surface:#141d29;--surface-2:#0f1722;--border:#27313f;--border-strong:#3a4757;--ink:#e8edf4;--muted:#9aa6b6;--faint:#6b7686;--ilia:#5a8cf5;--ilia-soft:#16243c;--marissa:#6d84ff;--ok:#31c48d;--warn:#e0a23a;--warn-soft:#2a2110;--awaiting:#e0a23a;--accepted:#31c48d;--declined:#a888ee;--exc:#f0736f}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ff);line-height:1.45;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1180px;margin:0 auto;padding:22px 18px 56px}
+  h1{font-size:21px;margin:0 0 4px;letter-spacing:-.01em}
+  .sub{margin:0 0 2px;color:var(--muted);font-size:13px;max-width:92ch}
+  .sub b{color:var(--ink)}
+  .taskchip{display:inline-flex;gap:6px;align-items:center;font-size:11px;font-weight:700;color:var(--marissa);border:1px solid var(--marissa);border-radius:20px;padding:2px 9px;margin:8px 8px 0 0}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 18px;margin-top:16px}
+  .card h2{font-size:14px;margin:0 0 10px;letter-spacing:.01em}
+  .card h2 .mut{font-weight:400;color:var(--faint);font-size:12px}
+
+  /* status lifecycle */
+  .flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+  .st{display:inline-block;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;border:1px solid;white-space:nowrap}
+  .st-notdue{color:var(--faint);border-color:var(--border-strong)}
+  .st-illus{color:var(--ilia);border-color:var(--ilia);background:var(--ilia-soft)}
+  .st-awaiting{color:var(--awaiting);border-color:var(--awaiting)}
+  .st-accepted{color:var(--accepted);border-color:var(--accepted)}
+  .st-declined{color:var(--declined);border-color:var(--declined)}
+  .st-applied{color:#fff;border-color:var(--accepted);background:var(--accepted)}
+  .st-fulfill{color:var(--ilia);border-color:var(--ilia);background:var(--ilia-soft)}
+  .st-complete{color:#fff;border-color:var(--marissa);background:var(--marissa)}
+  .st-exc{color:var(--exc);border-color:var(--exc)}
+  .arr{color:var(--faint);font-weight:800;font-size:13px}
+  .split{color:var(--faint);font-size:11px;margin:0 2px}
+
+  /* fulfillment pipeline */
+  .pipe{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:4px}
+  .pstep{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--border-strong);border-radius:10px;padding:7px 11px;background:var(--surface-2);font-size:12px;font-weight:600}
+  .pstep .pn{width:18px;height:18px;border-radius:50%;background:var(--ilia);color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center}
+  .pstep.done{border-color:var(--ok)} .pstep.done .pn{background:var(--ok)}
+  .pstep.cur{border-color:var(--marissa);box-shadow:0 0 0 2px color-mix(in srgb,var(--marissa) 28%,transparent)} .pstep.cur .pn{background:var(--marissa)}
+  .parr{color:var(--faint);font-weight:800}
+
+  /* toolbar */
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 0}
+  .tb-group{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--muted)}
+  .sel{font-family:inherit;font-size:12.5px;color:var(--ink);border:1px solid var(--border-strong);border-radius:8px;padding:7px 11px;background:var(--surface)}
+  .search{flex:1;min-width:160px;max-width:260px;font-family:inherit;font-size:12.5px;border:1px solid var(--border-strong);border-radius:8px;padding:7px 11px;background:var(--surface);color:var(--ink)}
+  .count-chip{font-size:11.5px;color:var(--muted);margin-left:auto}
+
+  /* table */
+  .tscroll{overflow-x:auto;margin-top:12px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);box-shadow:var(--shadow)}
+  table.tm{width:100%;border-collapse:collapse;font-size:12.5px;min-width:920px}
+  .tm th{text-align:left;padding:11px 13px;font-size:10px;letter-spacing:.04em;text-transform:uppercase;color:var(--faint);border-bottom:1px solid var(--border);white-space:nowrap;background:var(--surface-2);position:sticky;top:0}
+  .tm td{padding:11px 13px;border-bottom:1px solid var(--border);vertical-align:top;white-space:nowrap}
+  .tm tr:last-child td{border-bottom:none}
+  .tm .nm{font-weight:600;color:var(--ink)}
+  .tm .sub2{font-size:11px;color:var(--faint);margin-top:2px}
+  .tm th.hl,.tm td.hl{background:color-mix(in srgb,var(--marissa) 7%,transparent)}
+  .tm th.hl{color:var(--marissa)}
+  .newtag{display:inline-block;font-size:8.5px;font-weight:800;letter-spacing:.04em;background:var(--marissa);color:#fff;border-radius:20px;padding:1px 6px;margin-left:5px;vertical-align:middle}
+  .dbrcell{display:flex;flex-direction:column;gap:4px;align-items:flex-start;min-width:170px;white-space:normal}
+  .dbr-sub{font-size:10.5px;color:var(--faint)}
+  .acts{display:flex;flex-wrap:wrap;gap:6px}
+  .act{font-size:11px;font-weight:600;color:var(--marissa);border:1px solid var(--border-strong);border-radius:7px;padding:4px 9px;background:var(--surface);cursor:default;white-space:nowrap}
+  .act.ghost{color:var(--faint)}
+
+  ul.rules{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
+  ul.rules li{display:flex;gap:9px;align-items:flex-start;font-size:12.5px;line-height:1.45}
+  ul.rules .rk{flex:none;width:18px;height:18px;border-radius:5px;display:grid;place-items:center;font-size:11px;font-weight:800;color:#fff;margin-top:1px;background:var(--ok)}
+  ul.rules .rk.q{background:var(--warn)}
+  .legend{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:11.5px;color:var(--muted);margin-top:4px}
+  .foot{font-size:11.5px;color:var(--muted);margin-top:14px}
+  @media(max-width:600px){.wrap{padding:16px 12px 48px}h1{font-size:19px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>DBR Status in Tranche Management</h1>
+  <p class="sub">Give Marissa / admins one place to see and manage every DBR case. A <b>DBR Status column</b> in the Tranche Management list drives the defined statuses per client, with the fulfillment chain and the actions she takes.</p>
+  <div>
+    <span class="taskchip">Story G · Task 1 — DBR Status column</span>
+    <span class="taskchip">Story F · Task 5 — Fulfillment statuses</span>
+    <span class="taskchip" style="color:var(--ilia);border-color:var(--ilia)">ILIA dev · new</span>
+  </div>
+
+  <!-- lifecycle -->
+  <div class="card">
+    <h2>Status lifecycle <span class="mut">— one record, one status per client, moving left to right</span></h2>
+    <div class="flow">
+      <span class="st st-notdue">Not due</span><span class="arr">&rarr;</span>
+      <span class="st st-illus">Illustrated</span><span class="arr">&rarr;</span>
+      <span class="st st-awaiting">Awaiting election</span><span class="arr">&rarr;</span>
+      <span class="st st-accepted">Accepted</span><span class="split">/</span><span class="st st-declined">Declined</span><span class="arr">&rarr;</span>
+      <span class="st st-applied">Applied</span><span class="arr">&rarr;</span>
+      <span class="st st-fulfill">Fulfillment</span><span class="arr">&rarr;</span>
+      <span class="st st-complete">Complete</span>
+      <span style="margin-left:10px" class="st st-exc">Exception</span>
+    </div>
+    <p class="sub" style="margin-top:10px">Declined &amp; no-response re-offer next anniversary through Year 15. <b>Exception</b> = non-standard amount / needs attention (routed to a specialist, not a field).</p>
+  </div>
+
+  <!-- fulfillment pipeline -->
+  <div class="card">
+    <h2>Fulfillment chain <span class="mut">— the "Fulfillment" status expands into these steps (Story F · Task 5)</span></h2>
+    <div class="pipe">
+      <span class="pstep done"><span class="pn">1</span>Sent to trustee</span><span class="parr">&rarr;</span>
+      <span class="pstep done"><span class="pn">2</span>Trustee signed</span><span class="parr">&rarr;</span>
+      <span class="pstep cur"><span class="pn">3</span>Sent to carrier</span><span class="parr">&rarr;</span>
+      <span class="pstep"><span class="pn">4</span>Carrier confirmed</span><span class="parr">&rarr;</span>
+      <span class="pstep"><span class="pn">5</span>Complete</span>
+    </div>
+    <p class="sub" style="margin-top:10px">Drives off the signed reduction: trustee signs the carrier change form (per Hold Harmless), release to carrier, confirmation, then bank report uploaded.</p>
+  </div>
+
+  <!-- the list -->
+  <div class="toolbar">
+    <span class="tb-group">Filter DBR status:
+      <select class="sel"><option>All</option><option>Not due</option><option>Illustrated</option><option>Awaiting election</option><option>Accepted</option><option>Declined</option><option>Applied</option><option>Fulfillment</option><option>Complete</option><option>Exception</option></select>
+    </span>
+    <span class="tb-group">Cohort:
+      <select class="sel"><option>All cohorts</option><option>2017</option><option>2018</option><option>2019</option><option>2020</option><option>2021</option></select>
+    </span>
+    <input class="search" placeholder="Search client / policy #">
+    <span class="count-chip">9 of 9 cases · sorted by DBR status</span>
+  </div>
+
+  <div class="tscroll">
+    <table class="tm">
+      <thead><tr>
+        <th>Client / Policy #</th>
+        <th>Cohort · DBR yr</th>
+        <th>Current DB</th>
+        <th class="hl">DBR Status <span class="newtag">NEW</span></th>
+        <th>Elected</th>
+        <th>Last update</th>
+        <th>Actions</th>
+      </tr></thead>
+      <tbody>
+        <tr>
+          <td><div class="nm">Bianca Austin</div><div class="sub2">KZ-10130</div></td>
+          <td>2021 · Yr 9</td><td>$950,000</td>
+          <td class="hl"><div class="dbrcell"><span class="st st-notdue">Not due</span><span class="dbr-sub">DBR window opens Yr 10/11</span></div></td>
+          <td>&mdash;</td><td>&mdash;</td>
+          <td><div class="acts"><span class="act ghost">View</span></div></td>
+        </tr>
+        <tr>
+          <td><div class="nm">Rao Gibbs</div><div class="sub2">KZ-10077</div></td>
+          <td>2020 · Yr 10</td><td>$1,250,000</td>
+          <td class="hl"><div class="dbrcell"><span class="st st-illus">Illustrated</span><span class="dbr-sub">scraped 11/05 · notice pending</span></div></td>
+          <td>&mdash;</td><td>11/05</td>
+          <td><div class="acts"><span class="act">View</span><span class="act">Send notice</span></div></td>
+        </tr>
+        <tr>
+          <td><div class="nm">Maria Chen</div><div class="sub2">KZ-10044</div></td>
+          <td>2019 · Yr 11</td><td>$750,000</td>
+          <td class="hl"><div class="dbrcell"><span class="st st-awaiting">Awaiting election</span><span class="dbr-sub">notice sent 11/02 · 60-day reminder due</span></div></td>
+          <td>&mdash;</td><td>11/02</td>
+          <td><div class="acts"><span class="act">View</span><span class="act">Resend notice</span><span class="act">Open election</span></div></td>
+        </tr>
+        <tr>
+          <td><div class="nm">Scott Walton</div><div class="sub2">KZ-10090</div></td>
+          <td>2018 · Yr 12</td><td>$900,000</td>
+          <td class="hl"><div class="dbrcell"><span class="st st-declined">Declined</span><span class="dbr-sub">No reduction · re-offer next anniversary</span></div></td>
+          <td>None</td><td>10/28</td>
+          <td><div class="acts"><span class="act">View</span><span class="act">Re-offer</span></div></td>
+        </tr>
+        <tr>
+          <td><div class="nm">Aldo Pirozzi</div><div class="sub2">KZ-10021</div></td>
+          <td>2019 · Yr 11</td><td>$1,000,000</td>
+          <td class="hl"><div class="dbrcell"><span class="st st-applied">Applied</span><span class="dbr-sub">Half &mdash; $250,000 · low point written</span></div></td>
+          <td>Half</td><td>11/08</td>
+          <td><div class="acts"><span class="act">View</span><span class="act">Open election</span></div></td>
+        </tr>
+        <tr>
+          <td><div class="nm">Priscila Arambula</div><div class="sub2">KZ-10102</div></td>
+          <td>2019 · Yr 11</td><td>$1,100,000</td>
+          <td class="hl"><div class="dbrcell"><span class="st st-fulfill">Fulfillment</span><span class="dbr-sub">Sent to carrier (step 3 of 5)</span></div></td>
+          <td>Full</td><td>11/10</td>
+          <td><div class="acts"><span class="act">View</span><span class="act">Advance step</span></div></td>
+        </tr>
+        <tr>
+          <td><div class="nm">Cathy Midkiff</div><div class="sub2">KZ-10115</div></td>
+          <td>2017 · Yr 15</td><td>$800,000</td>
+          <td class="hl"><div class="dbrcell"><span class="st st-fulfill">Fulfillment</span><span class="dbr-sub">Carrier confirmed (step 4 of 5)</span></div></td>
+          <td>Half</td><td>11/12</td>
+          <td><div class="acts"><span class="act">View</span><span class="act">Upload bank report</span></div></td>
+        </tr>
+        <tr>
+          <td><div class="nm">Tej Singh</div><div class="sub2">KZ-10155</div></td>
+          <td>2018 · Yr 13</td><td>$1,050,000</td>
+          <td class="hl"><div class="dbrcell"><span class="st st-complete">Complete</span><span class="dbr-sub">bank report uploaded 11/15</span></div></td>
+          <td>Full</td><td>11/15</td>
+          <td><div class="acts"><span class="act ghost">View</span></div></td>
+        </tr>
+        <tr>
+          <td><div class="nm">Chris Lane</div><div class="sub2">KZ-10141</div></td>
+          <td>2019 · Yr 11</td><td>$1,300,000</td>
+          <td class="hl"><div class="dbrcell"><span class="st st-exc">Exception</span><span class="dbr-sub">non-standard amount &rarr; specialist 11/08</span></div></td>
+          <td>&mdash;</td><td>11/08</td>
+          <td><div class="acts"><span class="act">View</span><span class="act">Call log</span></div></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- rules + open questions -->
+  <div class="card">
+    <h2>Rules &amp; what to build</h2>
+    <ul class="rules">
+      <li><span class="rk">✓</span><div><b>One record, one status</b> per client — the column shows the single current DBR status; history lives on the case.</div></li>
+      <li><span class="rk">✓</span><div><b>Status is driven by the workflow</b> (trigger → notice → election → apply → fulfillment), not set by hand — but an admin override is allowed with a reason.</div></li>
+      <li><span class="rk">✓</span><div><b>Filter &amp; sort</b> by DBR status and cohort; search by client / policy #.</div></li>
+      <li><span class="rk">✓</span><div><b>Row actions</b> follow the status: Awaiting → Resend / Open election; Declined → Re-offer; Fulfillment → Advance step / Upload bank report.</div></li>
+      <li><span class="rk q">?</span><div><b>Confirm with Judy / Marissa:</b> the exact status names &amp; set; whether Fulfillment is one status with sub-steps (shown here) or separate columns; and which actions appear per status.</div></li>
+    </ul>
+    <div class="legend" style="margin-top:12px">
+      <span><span class="st st-notdue">Not due</span></span>
+      <span><span class="st st-illus">Illustrated</span></span>
+      <span><span class="st st-awaiting">Awaiting election</span></span>
+      <span><span class="st st-accepted">Accepted</span></span>
+      <span><span class="st st-declined">Declined</span></span>
+      <span><span class="st st-applied">Applied</span></span>
+      <span><span class="st st-fulfill">Fulfillment</span></span>
+      <span><span class="st st-complete">Complete</span></span>
+      <span><span class="st st-exc">Exception</span></span>
+    </div>
+  </div>
+
+  <p class="foot">Focused dev mock for NIWD DBR Epic · Story G Task 1 (DBR status column) + Story F Task 5 (fulfillment statuses). Sample data only.</p>
+</div>
+</body>
+</html>
