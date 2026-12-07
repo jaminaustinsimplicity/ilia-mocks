@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ILIA What's New</title>
+<meta name="claude:search" content="A conceptual diagram and workflow spec for an ILIA 'What's New' release-notes feature. Shows an end-to-end pipeline: Jira work ships to production, ILIA detects it, drafts plain-English notes and tags the audience, an admin reviews and approves, then notes publish to each user type's portal and a history log. Includes requirements and an automation feasibility verdict. Also called a release-notes pipeline or update-feed workflow.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Hanken+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* palette: ILIA blue with slate-blue neutrals; green = automated, amber = human gate */
+    --bg:#f3f6fa; --surface:#ffffff; --surface-2:#eaeff6; --surface-3:#e0e7f0;
+    --ink:#16202c; --muted:#5a6675; --faint:#8894a4;
+    --line:#d8e0ea; --line-strong:#c2cdda;
+    --accent:#1f6fe0; --accent-soft:#e4eefb;
+    --auto:#15916a; --auto-soft:#e1f3ec;
+    --human:#b4791b; --human-soft:#f7edd9;
+    --shadow:0 1px 2px rgba(20,30,45,.05),0 8px 26px rgba(20,30,45,.07);
+    --display:"Fraunces",Georgia,serif;
+    --body:"Hanken Grotesk",system-ui,-apple-system,sans-serif;
+    --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      color-scheme:dark;
+      --bg:#0e141c; --surface:#161f2a; --surface-2:#1d2836; --surface-3:#243143;
+      --ink:#e7edf4; --muted:#9fabbc; --faint:#73808f;
+      --line:#293647; --line-strong:#37485c;
+      --accent:#5fa0f5; --accent-soft:#16304f;
+      --auto:#4cc295; --auto-soft:#12332a;
+      --human:#d8a94f; --human-soft:#33290f;
+      --shadow:0 1px 2px rgba(0,0,0,.35),0 10px 28px rgba(0,0,0,.45);
+    }
+  }
+  :root[data-theme="dark"]{
+    color-scheme:dark;
+    --bg:#0e141c; --surface:#161f2a; --surface-2:#1d2836; --surface-3:#243143;
+    --ink:#e7edf4; --muted:#9fabbc; --faint:#73808f;
+    --line:#293647; --line-strong:#37485c;
+    --accent:#5fa0f5; --accent-soft:#16304f;
+    --auto:#4cc295; --auto-soft:#12332a;
+    --human:#d8a94f; --human-soft:#33290f;
+    --shadow:0 1px 2px rgba(0,0,0,.35),0 10px 28px rgba(0,0,0,.45);
+  }
+
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);line-height:1.55;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1120px;margin:0 auto;padding:clamp(22px,4vw,52px) clamp(16px,4vw,40px) 72px}
+
+  header.top{border-bottom:2px solid var(--ink);padding-bottom:20px;margin-bottom:12px}
+  .eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 12px}
+  h1{font-family:var(--display);font-weight:600;font-size:clamp(30px,5vw,48px);line-height:1.02;margin:0;letter-spacing:-.01em;text-wrap:balance}
+  .dek{font-size:clamp(15px,2vw,17.5px);color:var(--muted);margin:12px 0 0;max-width:68ch}
+
+  .legend{display:flex;flex-wrap:wrap;gap:8px 10px;margin:18px 0 0}
+  .lg{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;padding:5px 12px;border-radius:100px;border:1px solid var(--line)}
+  .lg .sw{width:11px;height:11px;border-radius:3px}
+  .lg.auto{background:var(--auto-soft);color:var(--auto)} .lg.auto .sw{background:var(--auto)}
+  .lg.human{background:var(--human-soft);color:var(--human)} .lg.human .sw{background:var(--human)}
+  .lg.src{background:var(--accent-soft);color:var(--accent)} .lg.src .sw{background:var(--accent)}
+
+  h2{font-family:var(--display);font-weight:600;font-size:clamp(20px,3vw,27px);margin:48px 0 4px;letter-spacing:-.01em}
+  .sub{color:var(--muted);font-size:14px;margin:0 0 18px;max-width:72ch}
+
+  figure{margin:10px 0 0;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:20px 18px 14px;overflow-x:auto}
+  figure svg{display:block;width:100%;height:auto;min-width:720px}
+  figcaption{color:var(--muted);font-size:12.5px;margin-top:12px;text-align:center}
+  .hublink{font-size:13px;color:var(--muted);margin:12px 2px 0}
+  .hublink a{color:var(--accent);font-weight:600;text-decoration:none}
+  .hublink a:hover{text-decoration:underline}
+
+  /* --- SVG theming via page tokens --- */
+  svg text{fill:var(--ink);font-family:var(--body)}
+  .s-num{fill:var(--faint);font-family:var(--mono);font-size:11px}
+  .s-title{font-weight:700;font-size:13.5px}
+  .s-desc{fill:var(--muted);font-size:11.5px}
+  .stage{fill:var(--surface);stroke:var(--line-strong);stroke-width:1.5;rx:10}
+  .tab{rx:3}
+  .tab-src{fill:var(--accent)} .tab-auto{fill:var(--auto)} .tab-human{fill:var(--human)}
+  .flow{stroke:var(--line-strong);stroke-width:2;fill:none}
+  .flow-head{fill:var(--line-strong)}
+  .a-lbl{fill:var(--muted);font-family:var(--mono);font-size:10px;text-anchor:middle}
+  .band{fill:var(--surface-2);stroke:var(--line);stroke-width:1.5;rx:12}
+  .band-title{font-weight:700;font-size:13px}
+  .band-note{fill:var(--muted);font-size:11px}
+  .chip{fill:var(--surface);stroke:var(--line-strong);stroke-width:1.25;rx:8}
+  .chip-t{font-weight:600;font-size:12px;text-anchor:middle}
+  .chip-s{fill:var(--faint);font-size:9.5px;text-anchor:middle;font-family:var(--mono)}
+  .gate-pill{fill:var(--human-soft);stroke:var(--human);stroke-width:1.25;rx:100}
+  .gate-txt{fill:var(--human);font-size:10px;font-weight:700;text-anchor:middle;font-family:var(--mono)}
+
+  /* --- workflow steps --- */
+  .steps{display:grid;gap:10px;margin-top:6px}
+  .step{display:grid;grid-template-columns:30px 1fr;gap:14px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:13px 16px;box-shadow:var(--shadow)}
+  .step .n{width:28px;height:28px;border-radius:8px;background:var(--surface-2);color:var(--ink);font-family:var(--mono);font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center}
+  .step.g .n{background:var(--auto-soft);color:var(--auto)}
+  .step.h .n{background:var(--human-soft);color:var(--human)}
+  .step .t{font-size:14.5px}
+  .step .t b{font-weight:700}
+  .step .tag{font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:5px;margin-left:8px;vertical-align:2px}
+  .tag.auto{background:var(--auto-soft);color:var(--auto)}
+  .tag.human{background:var(--human-soft);color:var(--human)}
+
+  /* --- requirements --- */
+  .cols{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:6px}
+  @media (max-width:760px){.cols{grid-template-columns:1fr}}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 20px;box-shadow:var(--shadow)}
+  .card h3{margin:0 0 10px;font-size:14px;font-family:var(--body);font-weight:700;display:flex;align-items:center;gap:9px}
+  .card h3 .k{font-family:var(--mono);font-size:11px;color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:2px 7px}
+  .card ul{margin:0;padding-left:17px}
+  .card li{font-size:13.5px;color:var(--muted);margin:0 0 7px}
+  .card li b{color:var(--ink);font-weight:600}
+
+  /* --- automation table --- */
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);background:var(--surface);margin-top:6px}
+  table{border-collapse:collapse;width:100%;min-width:620px;font-size:13.5px}
+  thead th{text-align:left;font-family:var(--mono);font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);font-weight:500;padding:12px 16px;border-bottom:1px solid var(--line-strong);background:var(--surface-2)}
+  tbody td{padding:13px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+  tbody tr:last-child td{border-bottom:none}
+  .st{font-weight:700;font-size:13px}
+  .pill{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;padding:4px 10px;border-radius:100px;white-space:nowrap}
+  .pill.auto{background:var(--auto-soft);color:var(--auto)}
+  .pill.semi{background:var(--accent-soft);color:var(--accent)}
+  .pill.human{background:var(--human-soft);color:var(--human)}
+  td.need{color:var(--muted)}
+
+  .verdict{margin-top:22px;background:var(--auto-soft);border:1px solid var(--auto);border-radius:12px;padding:18px 22px}
+  .verdict h3{margin:0 0 6px;font-size:15px;color:var(--auto);font-family:var(--body)}
+  .verdict p{margin:0;font-size:14px;color:var(--ink)}
+  .verdict b{font-weight:700}
+
+  .decisions{background:var(--human-soft);border:1px solid var(--human);border-radius:12px;padding:18px 22px;margin-top:16px}
+  .decisions h3{margin:0 0 8px;font-size:14px;color:var(--human);font-family:var(--body);display:flex;align-items:center;gap:8px}
+  .decisions ul{margin:0;padding-left:18px}
+  .decisions li{font-size:13.5px;color:var(--ink);margin:0 0 6px}
+
+  footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);font-size:11.5px;color:var(--faint);font-family:var(--mono);line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <p class="eyebrow">ILIA · Concept &amp; Workflow</p>
+    <h1>What's New — Release Notes, Automated</h1>
+    <p class="dek">Every ILIA user — Admin, Agent, IMO, Client — gets told what changed in a release, in plain English, showing only the parts that affect their role. This is the end-to-end data flow: from Jira hitting production, to a reviewed note landing in each portal.</p>
+    <div class="legend">
+      <span class="lg src"><span class="sw"></span>Source</span>
+      <span class="lg auto"><span class="sw"></span>Automated step</span>
+      <span class="lg human"><span class="sw"></span>Human step (your approval)</span>
+    </div>
+  </header>
+
+  <h2>The pipeline, end to end</h2>
+  <p class="sub">Five stages move one release from Jira to the people it affects. Four are automated; one — your review and approval — is the gate nothing publishes without.</p>
+
+  <figure>
+    <svg viewBox="0 0 1160 560" role="img" aria-label="End-to-end flow: Jira ships to production, ILIA detects the release, drafts plain-English notes and tags the audience, an admin reviews and approves, then ILIA publishes notes to each user type's What's New tab and a history log.">
+      <defs>
+        <marker id="arw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" class="flow-head"/>
+        </marker>
+      </defs>
+
+      <!-- ===== Row 1: pipeline ===== -->
+      <!-- Stage 1 Source -->
+      <g>
+        <rect class="stage" x="16" y="70" width="176" height="100"></rect>
+        <rect class="tab tab-src" x="16" y="70" width="6" height="100"></rect>
+        <text class="s-num" x="36" y="92">01 · SOURCE</text>
+        <text class="s-title" x="36" y="112">Jira</text>
+        <text class="s-desc" x="36" y="132">Work ships to prod:</text>
+        <text class="s-desc" x="36" y="147">version released or</text>
+        <text class="s-desc" x="36" y="162">status → Deployed</text>
+      </g>
+      <!-- Stage 2 Detect -->
+      <g>
+        <rect class="stage" x="244" y="70" width="176" height="100"></rect>
+        <rect class="tab tab-auto" x="244" y="70" width="6" height="100"></rect>
+        <text class="s-num" x="264" y="92">02 · DETECT</text>
+        <text class="s-title" x="264" y="112">ILIA catches it</text>
+        <text class="s-desc" x="264" y="132">Jira webhook / API</text>
+        <text class="s-desc" x="264" y="147">fires on the release</text>
+        <text class="s-desc" x="264" y="162">event (incl. hotfix)</text>
+      </g>
+      <!-- Stage 3 Translate -->
+      <g>
+        <rect class="stage" x="472" y="70" width="176" height="100"></rect>
+        <rect class="tab tab-auto" x="472" y="70" width="6" height="100"></rect>
+        <text class="s-num" x="492" y="92">03 · TRANSLATE</text>
+        <text class="s-title" x="492" y="112">Draft + target</text>
+        <text class="s-desc" x="492" y="132">Plain-English note</text>
+        <text class="s-desc" x="492" y="147">per item, tagged with</text>
+        <text class="s-desc" x="492" y="162">who it affects</text>
+      </g>
+      <!-- Stage 4 Review (human) -->
+      <g>
+        <rect class="stage" x="700" y="70" width="176" height="100" style="stroke:var(--human);stroke-width:2"></rect>
+        <rect class="tab tab-human" x="700" y="70" width="6" height="100"></rect>
+        <text class="s-num" x="720" y="92">04 · REVIEW</text>
+        <text class="s-title" x="720" y="112">Admin approves</text>
+        <text class="s-desc" x="720" y="132">"New Release Notes"</text>
+        <text class="s-desc" x="720" y="147">action item → edit by</text>
+        <text class="s-desc" x="720" y="162">user type → approve</text>
+      </g>
+      <!-- Stage 5 Publish -->
+      <g>
+        <rect class="stage" x="928" y="70" width="176" height="100"></rect>
+        <rect class="tab tab-auto" x="928" y="70" width="6" height="100"></rect>
+        <text class="s-num" x="948" y="92">05 · PUBLISH</text>
+        <text class="s-title" x="948" y="112">Route &amp; post</text>
+        <text class="s-desc" x="948" y="132">Approved notes go to</text>
+        <text class="s-desc" x="948" y="147">each portal + badge,</text>
+        <text class="s-desc" x="948" y="162">and the history log</text>
+      </g>
+
+      <!-- arrows row 1 -->
+      <line class="flow" x1="194" y1="120" x2="242" y2="120" marker-end="url(#arw)"></line>
+      <text class="a-lbl" x="218" y="110">deployed</text>
+      <line class="flow" x1="422" y1="120" x2="470" y2="120" marker-end="url(#arw)"></line>
+      <text class="a-lbl" x="446" y="110">event</text>
+      <line class="flow" x1="650" y1="120" x2="698" y2="120" marker-end="url(#arw)"></line>
+      <text class="a-lbl" x="674" y="110">draft</text>
+      <line class="flow" x1="878" y1="120" x2="926" y2="120" marker-end="url(#arw)"></line>
+      <text class="a-lbl" x="902" y="110">approve</text>
+
+      <!-- ===== branch down to delivery ===== -->
+      <line class="flow" x1="1016" y1="170" x2="1016" y2="238" marker-end="url(#arw)"></line>
+      <rect class="gate-pill" x="946" y="192" width="140" height="22"></rect>
+      <text class="gate-txt" x="1016" y="207">route by user type</text>
+
+      <!-- split to two outputs -->
+      <polyline class="flow" points="1016,238 1016,262 524,262 524,300" marker-end="url(#arw)"></polyline>
+      <polyline class="flow" points="1016,238 1016,262 972,262 972,300" marker-end="url(#arw)"></polyline>
+      <text class="a-lbl" x="762" y="256">to portals</text>
+      <text class="a-lbl" x="996" y="256">to hub</text>
+
+      <!-- ===== Row 2: delivery band ===== -->
+      <g>
+        <rect class="band" x="244" y="302" width="560" height="168"></rect>
+        <text class="band-title" x="266" y="330">“What's New” tab — inside each user's portal</text>
+        <text class="band-note" x="266" y="350">Each audience sees only the notes tagged for their role.</text>
+        <!-- audience chips -->
+        <g>
+          <rect class="chip" x="264" y="368" width="120" height="78"></rect>
+          <text class="chip-t" x="324" y="402">Admin</text>
+          <text class="chip-s" x="324" y="420">admin portal</text>
+        </g>
+        <g>
+          <rect class="chip" x="398" y="368" width="120" height="78"></rect>
+          <text class="chip-t" x="458" y="402">Agent</text>
+          <text class="chip-s" x="458" y="420">agent portal</text>
+        </g>
+        <g>
+          <rect class="chip" x="532" y="368" width="120" height="78"></rect>
+          <text class="chip-t" x="592" y="402">IMO</text>
+          <text class="chip-s" x="592" y="420">imo portal</text>
+        </g>
+        <g>
+          <rect class="chip" x="666" y="368" width="120" height="78" style="stroke:var(--accent)"></rect>
+          <text class="chip-t" x="726" y="396">Client</text>
+          <text class="chip-s" x="726" y="413">servicing</text>
+          <text class="chip-s" x="726" y="426">portal only</text>
+        </g>
+      </g>
+      <!-- confluence hub (canonical archive + history) -->
+      <g>
+        <rect class="band" x="840" y="302" width="264" height="168" style="stroke:var(--accent)"></rect>
+        <rect class="tab tab-src" x="840" y="302" width="6" height="168"></rect>
+        <text class="band-title" x="862" y="330">Confluence · ILIA hub</text>
+        <text class="band-note" x="862" y="350">“Release Notes” folder —</text>
+        <text class="band-note" x="862" y="366">canonical archive, every</text>
+        <text class="band-note" x="862" y="382">release browsable by date.</text>
+        <text class="s-num" x="862" y="430">12/07/2026 · Sprint 57</text>
+        <text class="s-num" x="862" y="448">11/20/2026 · Hotfix</text>
+      </g>
+    </svg>
+    <figcaption>One release flows left to right; the amber stage is the only human step. After approval, notes fan out to each role's What's New tab <em>and</em> the Confluence ILIA hub — the canonical Release Notes archive.</figcaption>
+  </figure>
+  <p class="hublink">Live home for the archive → <a href="https://simplicitygh.atlassian.net/wiki/spaces/ILIA/pages/4117463053/Release+Notes+Overview" target="_blank" rel="noopener">Confluence · ILIA hub › Release Notes</a> (a sample <b>2026-12-07 · Sprint 57</b> entry is already in place).</p>
+
+  <h2>High-level workflow</h2>
+  <p class="sub">The same flow in words — tags mark which steps run on their own and which one is yours.</p>
+  <div class="steps">
+    <div class="step"><div class="n">1</div><div class="t"><b>Work ships to production.</b> A Jira fix version is released, or tickets flip to a “Deployed to Prod” status — this covers both scheduled sprint releases and one-off hotfixes.</div></div>
+    <div class="step g"><div class="n">2</div><div class="t"><b>ILIA detects the release.</b><span class="tag auto">auto</span> A Jira webhook (or a scheduled API check) picks up the event and pulls in the shipped items.</div></div>
+    <div class="step g"><div class="n">3</div><div class="t"><b>Each item becomes a plain-English note, tagged by audience.</b><span class="tag auto">auto</span> Developer-speak is rewritten for users, and each note is marked with the user types it affects.</div></div>
+    <div class="step h"><div class="n">4</div><div class="t"><b>You get a “New Release Notes” action item.</b><span class="tag human">you</span> Open the review screen — notes grouped by user type — edit the wording, then approve. Nothing is public yet.</div></div>
+    <div class="step g"><div class="n">5</div><div class="t"><b>Approved notes publish — to the portals and to Confluence.</b><span class="tag auto">auto</span> Each role's notes land in their “What's New” tab (Client notes only on the servicing portal) with a “new updates” badge, and the same notes post to the <b>Confluence ILIA hub → Release Notes</b> folder as the canonical, searchable archive.</div></div>
+  </div>
+
+  <h2>What it takes to build</h2>
+  <p class="sub">Five groups of work. The blue key marks each group.</p>
+  <div class="cols">
+    <div class="card">
+      <h3><span class="k">A</span> Trigger &amp; data source</h3>
+      <ul>
+        <li>A reliable <b>“it's in prod” signal</b> from Jira — a released fix version, or a “Deployed to Prod” status/field.</li>
+        <li>Pull each ticket's <b>summary, description, and type</b> (hotfix vs. sprint release).</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3><span class="k">B</span> Translate &amp; target</h3>
+      <ul>
+        <li>Turn each ticket into <b>plain, user-facing wording</b> (AI-drafted).</li>
+        <li>An <b>audience per note</b> — which user types it affects. Ideally a Jira field/label the devs set; otherwise the system guesses and you confirm.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3><span class="k">C</span> Admin review tool</h3>
+      <ul>
+        <li>A new admin action item: <b>“New Release Notes.”</b></li>
+        <li>A review screen <b>grouped by user type</b>: edit each note, then approve and deploy.</li>
+        <li><b>Nothing publishes</b> without approval.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3><span class="k">D</span> User display</h3>
+      <ul>
+        <li>A <b>“What's New” tab</b> in each portal (Client = servicing portal only).</li>
+        <li>A <b>“new updates” badge</b>; mark-as-read per user (nice-to-have).</li>
+        <li>Each audience sees <b>only its own notes</b>.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3><span class="k">E</span> Archive — Confluence</h3>
+      <ul>
+        <li>Post each approved release to the <b>ILIA hub → “Release Notes”</b> folder — one page per release, auto-listed newest-first.</li>
+        <li>This is the <b>canonical record and history</b>, searchable by the team. <em>(Live now with a sample entry.)</em></li>
+      </ul>
+    </div>
+    <div class="card" style="background:var(--surface-2)">
+      <h3><span class="k" style="background:var(--human-soft);color:var(--human)">!</span> The one prerequisite</h3>
+      <ul>
+        <li>A small <b>Jira convention</b>: mark when something hits prod, and tag who it affects. With that in place, the rest of the pipeline runs itself.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Can we automate this?</h2>
+  <p class="sub">Yes — and here's exactly which parts run on their own versus your single approval step.</p>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Step</th><th>Automated?</th><th>What it needs</th></tr></thead>
+      <tbody>
+        <tr><td class="st">Detect the release (Jira → ILIA)</td><td><span class="pill auto">Automated</span></td><td class="need">An agreed “in prod” signal in Jira (released version or status).</td></tr>
+        <tr><td class="st">Draft plain-English notes</td><td><span class="pill auto">Automated</span></td><td class="need">Nothing new — quality improves with clear ticket summaries.</td></tr>
+        <tr><td class="st">Assign the audience</td><td><span class="pill semi">Semi-auto</span></td><td class="need">Best with a Jira “audience” field/label; otherwise AI guesses and you confirm.</td></tr>
+        <tr><td class="st">Review &amp; approve</td><td><span class="pill human">Human — by design</span></td><td class="need">You. This is the quality gate that keeps dev-speak and mistakes out.</td></tr>
+        <tr><td class="st">Publish to portals + badge</td><td><span class="pill auto">Automated</span></td><td class="need">The “What's New” tab + routing by user type.</td></tr>
+        <tr><td class="st">Post to Confluence hub</td><td><span class="pill auto">Automated</span></td><td class="need">Create a dated page under ILIA hub → “Release Notes” via the Confluence API. The hub is set up now.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="verdict">
+    <h3>Verdict</h3>
+    <p>This is a <b>fully automated pipeline with one human gate</b> — your approval. Jira ships work, ILIA detects it, drafts the notes, and routes them; you review and approve; publishing and history happen on their own. The only real prerequisite is a lightweight <b>Jira convention</b> so the system reliably knows two things: that an item reached production, and which users it affects.</p>
+  </div>
+
+  <div class="decisions">
+    <h3>⚑ Decisions to pin down before scoping</h3>
+    <ul>
+      <li><b>The “in prod” trigger:</b> released fix version, a “Deployed to Prod” status, or a CI/CD deploy event?</li>
+      <li><b>Audience tagging:</b> do devs tag each ticket with the affected user types, or does the system guess and you confirm?</li>
+      <li><b>One note tagged with audiences, or a separate note per user type?</b> (Shapes the review screen and the display.)</li>
+      <li><b>Hotfix vs. sprint release:</b> same review flow, or a faster lane for urgent hotfixes?</li>
+      <li><b>Who can approve &amp; deploy</b> — master-admin only?</li>
+    </ul>
+  </div>
+
+  <footer>
+    ILIA · “What's New” release-notes workflow — concept, high-level workflow, requirements &amp; automation feasibility · 2026-12-07 · sample dates are illustrative.
+  </footer>
+
+</div>
+</body>
+</html>
