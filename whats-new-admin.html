@@ -106,9 +106,20 @@
   .note .txt b{font-weight:700}
   .note[contenteditable="true"]{background:#fffef5;border-color:#e7d99a;outline:none}
   .note.editing{background:#fffdf4;border-color:#e7d99a}
-  .shots{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
-  .shot{width:150px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+  .shots{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .shot{position:relative;width:150px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+  .shot .thumb{cursor:zoom-in;display:block;line-height:0}
+  .shot .thumb svg,.shot .thumb img{display:block;width:100%;height:auto}
   .shot .cap{font-size:10px;color:var(--muted);padding:5px 7px;border-top:1px solid var(--line);font-weight:600}
+  .shot .del{position:absolute;top:4px;right:4px;z-index:2;width:22px;height:22px;border-radius:50%;border:none;background:rgba(19,35,59,.72);color:#fff;font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .15s}
+  .shot:hover .del{opacity:1}
+  .pastezone{margin-top:10px;border:1.5px dashed #cdbf84;background:#fffdf4;border-radius:8px;padding:9px 12px;font-size:11.5px;color:#7d6a1f;display:flex;align-items:center;gap:8px}
+  .lb{position:fixed;inset:0;background:rgba(10,15,22,.82);z-index:95;display:none;align-items:center;justify-content:center;padding:34px}
+  .lb.open{display:flex}
+  .lb .lbinner{position:relative;background:#fff;border-radius:12px;padding:12px;max-width:780px;max-height:88vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+  .lb .lbinner svg,.lb .lbinner img{display:block;width:100%;max-width:740px;height:auto;border-radius:8px}
+  .lb .lbcap{font-size:12px;color:var(--muted);margin-top:8px;font-weight:600}
+  .lb .lbclose{position:absolute;top:-15px;right:-15px;width:36px;height:36px;border-radius:50%;background:#fff;border:1px solid var(--line);cursor:pointer;font-size:16px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
   .notetools{display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap}
   .seditbar{display:flex;gap:9px;margin-top:12px;align-items:center}
   .seditbar .note-sm{font-size:11.5px;color:var(--faint);margin-right:auto}
@@ -241,7 +252,7 @@
           <button class="btn subtle sm edit" onclick="toggleEdit('admin')" id="btn-admin">✎ Edit</button></div>
         <div class="sbody">
           <div class="note" data-note><div class="txt"><b>Request Signature (early access).</b> From a case's Documents tab you can now send a template to the client for e-signature and have the signed copy return automatically.</div><div class="shots" data-shots></div></div>
-          <div class="seditbar hidden" data-editbar><span class="note-sm">Editing — changes save to this section only.</span><button class="btn ghost sm" onclick="addShot('admin')">📷 Add screenshot</button><button class="btn primary sm" onclick="saveSection('admin')">Save</button><button class="btn subtle sm" onclick="cancelEdit('admin')">Cancel</button></div>
+          <div class="seditbar hidden" data-editbar><span class="note-sm">Editing — Save applies to this section only.</span><button class="btn ghost sm" onclick="addShot('admin')">📷 Add screenshot</button><button class="btn primary sm" onclick="saveSection('admin')">Save</button><button class="btn subtle sm" onclick="cancelEdit('admin')">Cancel</button></div>
         </div>
       </div>
 
@@ -251,7 +262,7 @@
           <button class="btn subtle sm edit" onclick="toggleEdit('agent')" id="btn-agent">✎ Edit</button></div>
         <div class="sbody">
           <div class="note" data-note><div class="txt"><b>Symetra joins the Kai-Zen carrier lineup.</b> A new banner on your dashboard highlights Symetra — click <b>Explore the Product</b> to jump to the Symetra resources.</div><div class="shots" data-shots></div></div>
-          <div class="seditbar hidden" data-editbar><span class="note-sm">Editing — changes save to this section only.</span><button class="btn ghost sm" onclick="addShot('agent')">📷 Add screenshot</button><button class="btn primary sm" onclick="saveSection('agent')">Save</button><button class="btn subtle sm" onclick="cancelEdit('agent')">Cancel</button></div>
+          <div class="seditbar hidden" data-editbar><span class="note-sm">Editing — Save applies to this section only.</span><button class="btn ghost sm" onclick="addShot('agent')">📷 Add screenshot</button><button class="btn primary sm" onclick="saveSection('agent')">Save</button><button class="btn subtle sm" onclick="cancelEdit('agent')">Cancel</button></div>
           <div class="rollup">
             <div class="rt">Also shown to agents <span class="auto">auto-included · about their clients</span></div>
             <div class="rchip c">Your clients will see: minor servicing-portal improvements.</div>
@@ -265,7 +276,7 @@
           <button class="btn subtle sm edit" onclick="toggleEdit('imo')" id="btn-imo">✎ Edit</button></div>
         <div class="sbody">
           <div class="note" data-note><div class="txt"><b>Symetra added to the carrier lineup</b> across your agents' dashboards.</div><div class="shots" data-shots></div></div>
-          <div class="seditbar hidden" data-editbar><span class="note-sm">Editing — changes save to this section only.</span><button class="btn ghost sm" onclick="addShot('imo')">📷 Add screenshot</button><button class="btn primary sm" onclick="saveSection('imo')">Save</button><button class="btn subtle sm" onclick="cancelEdit('imo')">Cancel</button></div>
+          <div class="seditbar hidden" data-editbar><span class="note-sm">Editing — Save applies to this section only.</span><button class="btn ghost sm" onclick="addShot('imo')">📷 Add screenshot</button><button class="btn primary sm" onclick="saveSection('imo')">Save</button><button class="btn subtle sm" onclick="cancelEdit('imo')">Cancel</button></div>
           <div class="rollup">
             <div class="rt">Also shown to IMOs <span class="auto">auto-included · about their agents &amp; clients</span></div>
             <div class="rchip a">For your agents: new Symetra banner + “Explore the Product” on their dashboards.</div>
@@ -280,7 +291,7 @@
           <button class="btn subtle sm edit" onclick="toggleEdit('client')" id="btn-client">✎ Edit</button></div>
         <div class="sbody">
           <div class="note" data-note><div class="txt">Minor servicing-portal improvements and fixes.</div><div class="shots" data-shots></div></div>
-          <div class="seditbar hidden" data-editbar><span class="note-sm">Editing — changes save to this section only.</span><button class="btn ghost sm" onclick="addShot('client')">📷 Add screenshot</button><button class="btn primary sm" onclick="saveSection('client')">Save</button><button class="btn subtle sm" onclick="cancelEdit('client')">Cancel</button></div>
+          <div class="seditbar hidden" data-editbar><span class="note-sm">Editing — Save applies to this section only.</span><button class="btn ghost sm" onclick="addShot('client')">📷 Add screenshot</button><button class="btn primary sm" onclick="saveSection('client')">Save</button><button class="btn subtle sm" onclick="cancelEdit('client')">Cancel</button></div>
         </div>
       </div>
 
@@ -326,8 +337,17 @@
   </div>
 </div>
 
+<!-- ===================== LIGHTBOX ===================== -->
+<div class="lb" id="lightbox" onclick="closeLightbox()">
+  <div class="lbinner" onclick="event.stopPropagation()">
+    <button class="lbclose" onclick="closeLightbox()">✕</button>
+    <div id="lbContent"></div>
+    <div class="lbcap" id="lbCap"></div>
+  </div>
+</div>
+
 <script>
-  var SHOT_SVG = '<svg viewBox="0 0 150 92" xmlns="http://www.w3.org/2000/svg"><rect width="150" height="92" fill="#eef2f7"/><rect x="0" y="0" width="38" height="92" fill="#dde4ee"/><rect x="46" y="10" width="96" height="20" rx="4" fill="#2f6fed" opacity="0.9"/><rect x="52" y="16" width="52" height="8" rx="2" fill="#fff"/><rect x="46" y="40" width="44" height="30" rx="4" fill="#fff" stroke="#cfd8e3"/><rect x="98" y="40" width="44" height="30" rx="4" fill="#fff" stroke="#cfd8e3"/><rect x="40" y="6" width="104" height="28" fill="none" stroke="#e8573f" stroke-width="2" stroke-dasharray="4 3" rx="5"/></svg>';
+  var SHOT_SVG ='<svg viewBox="0 0 150 92" xmlns="http://www.w3.org/2000/svg"><rect width="150" height="92" fill="#eef2f7"/><rect x="0" y="0" width="38" height="92" fill="#dde4ee"/><rect x="46" y="10" width="96" height="20" rx="4" fill="#2f6fed" opacity="0.9"/><rect x="52" y="16" width="52" height="8" rx="2" fill="#fff"/><rect x="46" y="40" width="44" height="30" rx="4" fill="#fff" stroke="#cfd8e3"/><rect x="98" y="40" width="44" height="30" rx="4" fill="#fff" stroke="#cfd8e3"/><rect x="40" y="6" width="104" height="28" fill="none" stroke="#e8573f" stroke-width="2" stroke-dasharray="4 3" rx="5"/></svg>';
 
   var state={mode:'review', approved:false};
 
@@ -364,6 +384,11 @@
       bar.classList.remove('hidden');
       note.classList.add('editing');
       note.querySelector('.txt').setAttribute('contenteditable','true');
+      if(!note.querySelector('.pastezone')){
+        var pz=document.createElement('div');pz.className='pastezone';
+        pz.innerHTML='📋 <span>Paste a screenshot (Ctrl&nbsp;+&nbsp;V) to attach it to this note — or use “Add screenshot”.</span>';
+        note.appendChild(pz);
+      }
       btn.classList.add('hidden');
     }else{ closeEdit(key); }
   }
@@ -374,17 +399,56 @@
     var note=sect.querySelector('[data-note]');
     note.classList.remove('editing');
     note.querySelector('.txt').removeAttribute('contenteditable');
+    var pz=note.querySelector('.pastezone'); if(pz) pz.remove();
     document.getElementById('btn-'+key).classList.remove('hidden');
   }
   function cancelEdit(key){ closeEdit(key); }
 
-  function addShot(key){
-    var shots=document.querySelector('.sect[data-key="'+key+'"] [data-shots]');
-    if(shots.children.length>=2)return;
-    var d=document.createElement('div');d.className='shot';
-    d.innerHTML=SHOT_SVG+'<div class="cap">📍 Where to find it — '+(key==='agent'?'Agent Dashboard':key==='imo'?'IMO Dashboard':key==='client'?'Servicing Portal':'Admin › Documents')+'</div>';
-    shots.appendChild(d);
+  /* screenshots: add via button, paste, click-to-enlarge, delete */
+  function shotHostFor(key){
+    var sect=document.querySelector('.sect[data-key="'+key+'"]');
+    var note=sect.querySelector('.note.editing')||sect.querySelector('[data-note]');
+    return note.querySelector('[data-shots]');
   }
+  function addShot(key){
+    var host=shotHostFor(key); if(!host||host.children.length>=3)return;
+    var loc=(key==='agent'?'Agent Dashboard':key==='imo'?'IMO Dashboard':key==='client'?'Servicing Portal':'Admin › Documents');
+    appendShot(host, SHOT_SVG, '📍 Where to find it — '+loc);
+  }
+  function appendShot(host, innerHtml, cap){
+    var d=document.createElement('div');d.className='shot';
+    d.innerHTML='<button class="del" title="Remove" onclick="delShot(event,this)">✕</button>'+
+      '<div class="thumb" title="Click to view" onclick="zoomShot(this)">'+innerHtml+'</div>'+
+      '<div class="cap">'+cap+'</div>';
+    host.appendChild(d);
+  }
+  function zoomShot(thumb){ openLightbox(thumb.innerHTML, thumb.parentNode.querySelector('.cap').textContent); }
+  function delShot(e,btn){ e.stopPropagation(); btn.closest('.shot').remove(); }
+  function openLightbox(html,cap){ document.getElementById('lbContent').innerHTML=html; document.getElementById('lbCap').textContent=cap||''; document.getElementById('lightbox').classList.add('open'); }
+  function closeLightbox(){ document.getElementById('lightbox').classList.remove('open'); }
+
+  /* paste a screenshot straight into the note being edited */
+  document.addEventListener('paste', function(e){
+    var active=document.activeElement;
+    var note=(active&&active.closest)?active.closest('.note.editing'):null;
+    if(!note) note=document.querySelector('.note.editing');
+    if(!note) return;
+    var cd=e.clipboardData||window.clipboardData; if(!cd||!cd.items) return;
+    for(var i=0;i<cd.items.length;i++){
+      if(cd.items[i].type.indexOf('image')===0){
+        e.preventDefault();
+        var file=cd.items[i].getAsFile();
+        var reader=new FileReader();
+        reader.onload=function(ev){
+          var host=note.querySelector('[data-shots]'); if(!host||host.children.length>=3)return;
+          appendShot(host,'<img src="'+ev.target.result+'" alt="pasted screenshot">','📍 Pasted screenshot — click to view');
+          toast('Screenshot pasted into note');
+        };
+        reader.readAsDataURL(file);
+        return;
+      }
+    }
+  });
 
   function saveSection(key){
     closeEdit(key);
@@ -457,7 +521,7 @@
   function nowStr(){var d=new Date();var h=d.getHours(),m=d.getMinutes();var ap=h>=12?'PM':'AM';h=h%12||12;return h+':'+(m<10?'0':'')+m+' '+ap;}
 
   function startOver(){
-    closeModal('approveScrim');closeModal('previewScrim');
+    closeModal('approveScrim');closeModal('previewScrim');closeLightbox();
     ['admin','agent','imo','client'].forEach(function(k){
       closeEdit(k);
       var shots=document.querySelector('.sect[data-key="'+k+'"] [data-shots]');if(shots)shots.innerHTML='';
