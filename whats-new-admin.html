@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ILIA · What's New (Admin)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    --blue:#2f6fed; --blue-d:#245ad0; --blue-soft:#e8f0fe;
+    --ink:#2b3442; --muted:#6b7686; --faint:#9aa4b2;
+    --line:#e4e8ee; --bg:#f4f6f9; --surface:#fff; --surface-2:#f6f8fb;
+    --ok:#1f9d5b; --ok-soft:#e6f6ee; --warn:#b4791b; --warn-soft:#f8efd8;
+    --red:#d64545; --red-soft:#fdecec;
+    --imo:#7a53c9; --imo-soft:#efe9fb; --agent:#1f8a8a; --agent-soft:#e0f2f2;
+    --client:#c06a1b; --client-soft:#f8ecdd; --admin:#2f6fed; --admin-soft:#e8f0fe;
+    --sans:"Segoe UI",Roboto,system-ui,-apple-system,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"Cascadia Code",Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:var(--sans);background:var(--bg);color:var(--ink);font-size:14px}
+  a{color:var(--blue);cursor:pointer;text-decoration:none}
+  button{font-family:inherit}
+
+  #startover{position:fixed;left:0;top:44%;z-index:80;background:var(--ink);color:#fff;border:none;
+    font-weight:700;font-size:12px;letter-spacing:.03em;padding:12px 10px;border-radius:0 10px 10px 0;cursor:pointer;
+    writing-mode:vertical-rl;transform:rotate(180deg);box-shadow:0 3px 12px rgba(0,0,0,.22)}
+  #startover:hover{background:#000}
+  .proto{position:fixed;right:14px;bottom:12px;z-index:80;background:#fff7e6;border:1px solid #d9a93a;color:#9a6b14;font-size:11px;font-weight:700;padding:5px 11px;border-radius:100px}
+
+  /* top bar */
+  .topbar{height:58px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 22px;gap:14px;position:sticky;top:0;z-index:40}
+  .logo{display:flex;align-items:flex-end;gap:9px}
+  .logo .word{font-weight:800;font-size:25px;color:#1f3a6e;letter-spacing:-.02em;line-height:.8;position:relative}
+  .logo .word .dots{position:absolute;left:2px;bottom:-7px;display:flex;gap:4px}
+  .logo .word .dots i{width:6px;height:6px;border-radius:50%}
+  .logo .sub{font-size:8.5px;line-height:1.25;color:#5a6b86;max-width:120px;font-weight:600}
+  .logo .sub b{color:var(--blue);font-weight:800;letter-spacing:.08em}
+  .welcome{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:14px}
+  .welcome .pic{width:26px;height:26px;border-radius:50%;background:var(--blue-soft);color:var(--blue);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px}
+
+  .shell{display:grid;grid-template-columns:230px 1fr}
+  @media (max-width:900px){.shell{grid-template-columns:1fr}.side{display:none}}
+  .side{background:#fff;border-right:1px solid var(--line);min-height:calc(100vh - 58px);padding:12px 10px}
+  .navi{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:8px;color:var(--ink);font-size:13.5px;cursor:pointer;margin-bottom:2px}
+  .navi .i{width:18px;text-align:center;color:var(--muted)}
+  .navi:hover{background:#f3f5f9}
+  .navi.active{background:var(--blue-soft);color:var(--blue);font-weight:700}
+  .navi.active .i{color:var(--blue)}
+  .navi.dim{opacity:.4;pointer-events:none}
+  .navi .badge{margin-left:auto;background:var(--red);color:#fff;font-size:10.5px;font-weight:700;border-radius:100px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 5px}
+
+  .main{padding:22px 26px 90px;min-width:0}
+  .crumbs{font-size:12px;color:var(--faint);font-family:var(--mono);margin-bottom:4px}
+  .h1{font-size:22px;font-weight:800;margin:0 0 3px}
+  .lede{color:var(--muted);font-size:13.5px;margin:0 0 18px}
+
+  .btn{border:none;border-radius:8px;padding:9px 15px;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+  .btn.primary{background:var(--blue);color:#fff} .btn.primary:hover{background:var(--blue-d)}
+  .btn.ghost{background:#fff;color:var(--blue);border:1px solid var(--blue)} .btn.ghost:hover{background:var(--blue-soft)}
+  .btn.ok{background:var(--ok);color:#fff} .btn.ok:hover{filter:brightness(.95)}
+  .btn.sm{padding:6px 11px;font-size:12px;border-radius:7px}
+  .btn.subtle{background:var(--surface-2);color:var(--ink);border:1px solid var(--line)} .btn.subtle:hover{background:#eef1f6}
+
+  .pill{font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:100px;white-space:nowrap}
+  .pill.review{background:var(--warn-soft);color:var(--warn)}
+  .pill.draft{background:var(--blue-soft);color:var(--blue)}
+  .pill.pub{background:var(--ok-soft);color:var(--ok)}
+
+  /* ---------- LIST VIEW ---------- */
+  .panel{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 2px rgba(20,28,40,.05);margin-bottom:18px;overflow:hidden}
+  .phead{padding:14px 18px;border-bottom:1px solid var(--line);font-weight:700;font-size:14px;display:flex;align-items:center;gap:10px}
+  .phead .meta{margin-left:auto;font-size:11.5px;color:var(--faint);font-family:var(--mono);font-weight:500}
+  .rel{display:flex;align-items:center;gap:14px;padding:14px 18px;border-bottom:1px solid var(--line)}
+  .rel:last-child{border-bottom:none}
+  .rel:hover{background:var(--surface-2)}
+  .rel .ico{width:38px;height:38px;border-radius:9px;background:var(--surface-2);display:flex;align-items:center;justify-content:center;font-size:17px;flex:none}
+  .rel .t{font-weight:700;font-size:14px}
+  .rel .s{font-size:12px;color:var(--muted);margin-top:1px}
+  .rel .right{margin-left:auto;display:flex;align-items:center;gap:10px}
+
+  /* ---------- EDITOR ---------- */
+  .edhead{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+  .edhead .actions{margin-left:auto;display:flex;gap:9px;align-items:center}
+  .banner{border-radius:10px;padding:11px 15px;font-size:13px;display:flex;align-items:center;gap:10px;margin:12px 0}
+  .banner.draft{background:var(--blue-soft);color:#28518f;border:1px solid #bcd3f5}
+  .banner.hist{background:var(--warn-soft);color:#7d5410;border:1px solid #e7cf98}
+  .banner b{font-weight:700}
+  .hidden{display:none !important}
+
+  .hint{background:var(--surface-2);border:1px dashed var(--line);border-radius:10px;padding:11px 15px;font-size:12.5px;color:var(--muted);margin-bottom:16px}
+  .hint b{color:var(--ink)}
+
+  .sect{border:1px solid var(--line);border-radius:12px;margin-bottom:14px;overflow:hidden;background:#fff}
+  .sect .sh{display:flex;align-items:center;gap:11px;padding:13px 16px;border-bottom:1px solid var(--line)}
+  .sect .sh .tag{width:9px;height:26px;border-radius:5px}
+  .sect .sh .nm{font-weight:800;font-size:14px}
+  .sect .sh .who{font-size:11.5px;color:var(--muted)}
+  .sect .sh .edit{margin-left:auto}
+  .sect.admin .tag{background:var(--admin)} .sect.agent .tag{background:var(--agent)}
+  .sect.imo .tag{background:var(--imo)} .sect.client .tag{background:var(--client)}
+  .sbody{padding:14px 16px}
+  .note{border:1px solid var(--line);border-radius:9px;padding:12px 14px;margin-bottom:10px;background:var(--surface-2)}
+  .note:last-child{margin-bottom:0}
+  .note .txt{font-size:13.5px;line-height:1.5}
+  .note .txt b{font-weight:700}
+  .note[contenteditable="true"]{background:#fffef5;border-color:#e7d99a;outline:none}
+  .note.editing{background:#fffdf4;border-color:#e7d99a}
+  .shots{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+  .shot{width:150px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+  .shot .cap{font-size:10px;color:var(--muted);padding:5px 7px;border-top:1px solid var(--line);font-weight:600}
+  .notetools{display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap}
+  .seditbar{display:flex;gap:9px;margin-top:12px;align-items:center}
+  .seditbar .note-sm{font-size:11.5px;color:var(--faint);margin-right:auto}
+
+  .rollup{margin-top:12px;border-top:1px dashed var(--line);padding-top:12px}
+  .rollup .rt{font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--faint);display:flex;align-items:center;gap:7px;margin-bottom:8px}
+  .rollup .auto{font-family:var(--mono);font-size:9px;background:var(--surface-2);border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--muted)}
+  .rchip{font-size:12.5px;color:var(--muted);padding:7px 11px;border-left:3px solid var(--line);background:var(--surface-2);border-radius:0 7px 7px 0;margin-bottom:7px}
+  .rchip.a{border-left-color:var(--agent)} .rchip.c{border-left-color:var(--client)}
+
+  .previewbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:18px 0 6px}
+  .previewbar .lbl{font-size:12.5px;color:var(--muted);font-weight:600}
+
+  .log{margin-top:22px;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .log .lh{padding:12px 16px;border-bottom:1px solid var(--line);font-weight:700;font-size:13.5px;display:flex;gap:9px;align-items:center}
+  .logrow{display:flex;gap:11px;padding:10px 16px;border-bottom:1px solid var(--line);font-size:12.5px}
+  .logrow:last-child{border-bottom:none}
+  .logrow .d{width:7px;height:7px;border-radius:50%;background:var(--blue);margin-top:5px;flex:none}
+  .logrow .lt b{font-weight:700} .logrow .lm{font-size:10.5px;color:var(--faint);font-family:var(--mono);margin-top:1px}
+
+  /* ---------- modals ---------- */
+  .scrim{position:fixed;inset:0;background:rgba(22,30,45,.5);z-index:60;display:none;align-items:flex-start;justify-content:center;padding:36px 16px;overflow:auto}
+  .scrim.open{display:flex}
+  .modal{background:#fff;border-radius:14px;width:100%;max-width:620px;box-shadow:0 24px 70px rgba(0,0,0,.3);overflow:hidden}
+  .modal.wide{max-width:760px}
+  .mhead{padding:17px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
+  .mhead .mt{font-size:16px;font-weight:800}
+  .mhead .mt span{display:block;font-size:11.5px;color:var(--muted);font-weight:500;margin-top:2px}
+  .mhead .mx{margin-left:auto;cursor:pointer;color:var(--faint);font-size:20px}
+  .mbody{padding:20px 22px}
+  .mfoot{padding:15px 22px;border-top:1px solid var(--line);display:flex;gap:10px;align-items:center;background:var(--surface-2)}
+  .target{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .target:last-child{border-bottom:none}
+  .target .ti{width:30px;height:30px;border-radius:8px;background:var(--surface-2);display:flex;align-items:center;justify-content:center;font-size:15px;flex:none}
+  .target .tt{font-weight:700;font-size:13.5px}
+  .target .ts{font-size:12px;color:var(--muted);margin-top:1px}
+  .target .ck{margin-left:auto;color:var(--ok);font-weight:800;font-size:16px;opacity:.25}
+  .target.done .ck{opacity:1}
+
+  /* preview (end-user) */
+  .pv-portal{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .pv-top{background:#13233b;color:#fff;padding:11px 16px;font-weight:700;font-size:13px;display:flex;align-items:center;gap:9px}
+  .pv-top .role{margin-left:auto;font-size:11px;font-weight:600;opacity:.85}
+  .pv-body{padding:16px;background:var(--surface-2)}
+  .pv-rel{font-size:12px;color:var(--muted);margin-bottom:12px;font-family:var(--mono)}
+  .pv-group{margin-bottom:16px}
+  .pv-group h4{margin:0 0 8px;font-size:12.5px;letter-spacing:.02em;display:flex;align-items:center;gap:8px}
+  .pv-group h4 .dotx{width:9px;height:9px;border-radius:50%}
+  .pv-item{background:#fff;border:1px solid var(--line);border-radius:9px;padding:11px 13px;font-size:13px;line-height:1.5;margin-bottom:8px}
+  .pv-item:last-child{margin-bottom:0}
+  .pv-item .mini{margin-top:8px;font-size:10.5px;color:var(--faint)}
+</style>
+</head>
+<body>
+
+<button id="startover" onclick="startOver()">↺ Start over</button>
+<div class="proto">PROTOTYPE · sample data · no live client data</div>
+
+<div class="topbar">
+  <div class="logo"><div class="word">ilia<div class="dots"><i style="background:#e8573f"></i><i style="background:#2f9e63"></i><i style="background:#2f6fed"></i></div></div><div class="sub">Interactive Learning Information Assistant<br><b>ADMIN</b></div></div>
+  <div class="welcome">Welcome! <b>Jamin</b> <span class="pic">J</span></div>
+</div>
+
+<div class="shell">
+  <nav class="side">
+    <div class="navi dim"><span class="i">👥</span> Account Management</div>
+    <div class="navi dim"><span class="i">💠</span> Tranche Management</div>
+    <div class="navi dim"><span class="i">📂</span> Document Management</div>
+    <div class="navi dim"><span class="i">🖊️</span> Signature Flows</div>
+    <div class="navi active" onclick="goList()"><span class="i">📣</span> What's New <span class="badge" id="navBadge">1</span></div>
+    <div class="navi dim"><span class="i">📋</span> Admin Activity Logs</div>
+    <div class="navi dim"><span class="i">⚙️</span> Settings</div>
+  </nav>
+
+  <div class="main">
+
+    <!-- ===================== LIST VIEW ===================== -->
+    <div id="view-list">
+      <div class="crumbs">WHAT'S NEW</div>
+      <h1 class="h1">What's New — Release Notes</h1>
+      <p class="lede">Review, edit and approve plain-English release notes, then publish them to each user's portal, the Confluence hub, and the ILIA admin email group.</p>
+
+      <div class="panel">
+        <div class="phead">⚠️ Needs your review <span class="meta">1 action item</span></div>
+        <div class="rel">
+          <div class="ico">📣</div>
+          <div><div class="t">Sprint 57 Release</div><div class="s">Released to production Dec 7, 2026 · 4 items across Admin / Agent / IMO / Client</div></div>
+          <div class="right"><span class="pill review">New Release Notes</span><button class="btn primary sm" onclick="openEditor('review')">Review &amp; approve →</button></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="phead">Published <span class="meta">history</span></div>
+        <div class="rel">
+          <div class="ico">🗓️</div>
+          <div><div class="t">Sprint 56 Release</div><div class="s">Published Nov 20, 2026 · live in all portals</div></div>
+          <div class="right"><span class="pill pub">Published</span><button class="btn subtle sm" onclick="openEditor('historical')">Edit</button></div>
+        </div>
+        <div class="rel">
+          <div class="ico">🩹</div>
+          <div><div class="t">Hotfix — Nov 20</div><div class="s">Published Nov 20, 2026</div></div>
+          <div class="right"><span class="pill pub">Published</span><button class="btn subtle sm" onclick="openEditor('historical')">Edit</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== EDITOR VIEW ===================== -->
+    <div id="view-editor" class="hidden">
+      <div class="crumbs">WHAT'S NEW › <span id="edCrumb">SPRINT 57</span></div>
+      <div class="edhead">
+        <div>
+          <h1 class="h1" id="edTitle">Sprint 57 Release</h1>
+          <p class="lede" id="edSub">Released Dec 7, 2026 · edit each section, then approve to publish.</p>
+        </div>
+        <div class="actions">
+          <span class="pill review" id="edStatus">In review</span>
+          <button class="btn subtle" onclick="saveDraft()">Save draft</button>
+          <button class="btn ok" onclick="openApprove()">Approve &amp; publish</button>
+        </div>
+      </div>
+
+      <div class="banner draft hidden" id="draftBanner">💾 <span><b>Draft saved</b> — <span id="draftTime">just now</span>. You can close this and finish it tomorrow; your edits are kept.</span></div>
+      <div class="banner hist hidden" id="histBanner">⚠️ <span><b>This release is already published.</b> Edits are <b>universal</b> — every user will see the updated note — and this change is recorded in the Admin Activity Log.</span></div>
+
+      <div class="hint">✎ Edit each user-type section on its own (Edit → Save), add a <b>screenshot</b> to show users where a feature lives, and use <b>Preview</b> to see exactly what each audience will get. <b>IMO</b> and <b>Agent</b> notes automatically roll up the updates below them, phrased for that role.</div>
+
+      <!-- ADMIN -->
+      <div class="sect admin" data-key="admin">
+        <div class="sh"><span class="tag"></span><div><div class="nm">Admin</div><div class="who">Seen by: admins only</div></div>
+          <button class="btn subtle sm edit" onclick="toggleEdit('admin')" id="btn-admin">✎ Edit</button></div>
+        <div class="sbody">
+          <div class="note" data-note><div class="txt"><b>Request Signature (early access).</b> From a case's Documents tab you can now send a template to the client for e-signature and have the signed copy return automatically.</div><div class="shots" data-shots></div></div>
+          <div class="seditbar hidden" data-editbar><span class="note-sm">Editing — changes save to this section only.</span><button class="btn ghost sm" onclick="addShot('admin')">📷 Add screenshot</button><button class="btn primary sm" onclick="saveSection('admin')">Save</button><button class="btn subtle sm" onclick="cancelEdit('admin')">Cancel</button></div>
+        </div>
+      </div>
+
+      <!-- AGENT -->
+      <div class="sect agent" data-key="agent">
+        <div class="sh"><span class="tag"></span><div><div class="nm">Agent</div><div class="who">Seen by: agents · also rolled up to IMOs</div></div>
+          <button class="btn subtle sm edit" onclick="toggleEdit('agent')" id="btn-agent">✎ Edit</button></div>
+        <div class="sbody">
+          <div class="note" data-note><div class="txt"><b>Symetra joins the Kai-Zen carrier lineup.</b> A new banner on your dashboard highlights Symetra — click <b>Explore the Product</b> to jump to the Symetra resources.</div><div class="shots" data-shots></div></div>
+          <div class="seditbar hidden" data-editbar><span class="note-sm">Editing — changes save to this section only.</span><button class="btn ghost sm" onclick="addShot('agent')">📷 Add screenshot</button><button class="btn primary sm" onclick="saveSection('agent')">Save</button><button class="btn subtle sm" onclick="cancelEdit('agent')">Cancel</button></div>
+          <div class="rollup">
+            <div class="rt">Also shown to agents <span class="auto">auto-included · about their clients</span></div>
+            <div class="rchip c">Your clients will see: minor servicing-portal improvements.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- IMO -->
+      <div class="sect imo" data-key="imo">
+        <div class="sh"><span class="tag"></span><div><div class="nm">IMO</div><div class="who">Seen by: IMOs — includes what their agents &amp; clients see</div></div>
+          <button class="btn subtle sm edit" onclick="toggleEdit('imo')" id="btn-imo">✎ Edit</button></div>
+        <div class="sbody">
+          <div class="note" data-note><div class="txt"><b>Symetra added to the carrier lineup</b> across your agents' dashboards.</div><div class="shots" data-shots></div></div>
+          <div class="seditbar hidden" data-editbar><span class="note-sm">Editing — changes save to this section only.</span><button class="btn ghost sm" onclick="addShot('imo')">📷 Add screenshot</button><button class="btn primary sm" onclick="saveSection('imo')">Save</button><button class="btn subtle sm" onclick="cancelEdit('imo')">Cancel</button></div>
+          <div class="rollup">
+            <div class="rt">Also shown to IMOs <span class="auto">auto-included · about their agents &amp; clients</span></div>
+            <div class="rchip a">For your agents: new Symetra banner + “Explore the Product” on their dashboards.</div>
+            <div class="rchip c">For your clients: minor servicing-portal improvements.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CLIENT -->
+      <div class="sect client" data-key="client">
+        <div class="sh"><span class="tag"></span><div><div class="nm">Client</div><div class="who">Seen by: clients — servicing portal only</div></div>
+          <button class="btn subtle sm edit" onclick="toggleEdit('client')" id="btn-client">✎ Edit</button></div>
+        <div class="sbody">
+          <div class="note" data-note><div class="txt">Minor servicing-portal improvements and fixes.</div><div class="shots" data-shots></div></div>
+          <div class="seditbar hidden" data-editbar><span class="note-sm">Editing — changes save to this section only.</span><button class="btn ghost sm" onclick="addShot('client')">📷 Add screenshot</button><button class="btn primary sm" onclick="saveSection('client')">Save</button><button class="btn subtle sm" onclick="cancelEdit('client')">Cancel</button></div>
+        </div>
+      </div>
+
+      <div class="previewbar">
+        <span class="lbl">Preview what each audience will see:</span>
+        <button class="btn ghost sm" onclick="openPreview('agent')">👁 As Agent</button>
+        <button class="btn ghost sm" onclick="openPreview('imo')">👁 As IMO</button>
+        <button class="btn ghost sm" onclick="openPreview('client')">👁 As Client</button>
+      </div>
+
+      <div class="log">
+        <div class="lh">📋 Admin activity log — this release</div>
+        <div id="logRows">
+          <div class="logrow"><div class="d"></div><div><div class="lt"><b>Release notes generated</b> from Jira (Sprint 57) and drafted in plain English</div><div class="lm">system · Dec 7, 2026 · 9:02 AM</div></div></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===================== APPROVE MODAL ===================== -->
+<div class="scrim" id="approveScrim">
+  <div class="modal">
+    <div class="mhead"><div class="mt">Approve &amp; publish<span id="apSub">Sprint 57 release notes</span></div><div class="mx" onclick="closeModal('approveScrim')">✕</div></div>
+    <div class="mbody">
+      <p style="margin:0 0 14px;font-size:13.5px;color:var(--muted)">On approval, the notes publish to every destination below. Nothing was public until now.</p>
+      <div class="target" data-t="portals"><div class="ti">📣</div><div><div class="tt">User portals — “What's New” tab</div><div class="ts">Admin · Agent · IMO · Client (servicing only), each seeing their own + rolled-up notes, with a new badge.</div></div><div class="ck">✓</div></div>
+      <div class="target" data-t="conf"><div class="ti">📘</div><div><div class="tt">Confluence · ILIA hub → Release Notes</div><div class="ts">New dated page added to the canonical archive.</div></div><div class="ck">✓</div></div>
+      <div class="target" data-t="email"><div class="ti">✉️</div><div><div class="tt">Email the ILIA admin group</div><div class="ts">Sends the release notes to <b>ilia-admins@simplicityniw.com</b> <span style="color:var(--faint)">(group to be confirmed)</span>.</div></div><div class="ck">✓</div></div>
+      <div class="target" data-t="log"><div class="ti">📋</div><div><div class="tt">Admin Activity Log</div><div class="ts">Records who approved and published, with a timestamp.</div></div><div class="ck">✓</div></div>
+    </div>
+    <div class="mfoot"><span style="font-size:12px;color:var(--faint)" id="apHint">This publishes to all four destinations.</span><span style="flex:1"></span><button class="btn subtle" onclick="closeModal('approveScrim')">Back</button><button class="btn ok" id="apBtn" onclick="runApprove()">✓ Approve &amp; publish</button></div>
+  </div>
+</div>
+
+<!-- ===================== PREVIEW MODAL ===================== -->
+<div class="scrim" id="previewScrim">
+  <div class="modal wide">
+    <div class="mhead"><div class="mt">End-user preview<span id="pvSub">What's New — as seen by the user</span></div><div class="mx" onclick="closeModal('previewScrim')">✕</div></div>
+    <div class="mbody" id="pvBody"></div>
+    <div class="mfoot"><span style="font-size:12px;color:var(--faint)">This is the “What's New” tab the selected user sees in their portal.</span><span style="flex:1"></span><button class="btn primary" onclick="closeModal('previewScrim')">Close preview</button></div>
+  </div>
+</div>
+
+<script>
+  var SHOT_SVG = '<svg viewBox="0 0 150 92" xmlns="http://www.w3.org/2000/svg"><rect width="150" height="92" fill="#eef2f7"/><rect x="0" y="0" width="38" height="92" fill="#dde4ee"/><rect x="46" y="10" width="96" height="20" rx="4" fill="#2f6fed" opacity="0.9"/><rect x="52" y="16" width="52" height="8" rx="2" fill="#fff"/><rect x="46" y="40" width="44" height="30" rx="4" fill="#fff" stroke="#cfd8e3"/><rect x="98" y="40" width="44" height="30" rx="4" fill="#fff" stroke="#cfd8e3"/><rect x="40" y="6" width="104" height="28" fill="none" stroke="#e8573f" stroke-width="2" stroke-dasharray="4 3" rx="5"/></svg>';
+
+  var state={mode:'review', approved:false};
+
+  function show(id){document.querySelectorAll('#view-list,#view-editor').forEach(function(v){v.classList.add('hidden')});document.getElementById(id).classList.remove('hidden');window.scrollTo(0,0);}
+  function goList(){show('view-list');}
+
+  function openEditor(mode){
+    state.mode=mode;
+    show('view-editor');
+    var hist=document.getElementById('histBanner');
+    var status=document.getElementById('edStatus');
+    if(mode==='historical'){
+      hist.classList.remove('hidden');
+      document.getElementById('edTitle').textContent='Sprint 56 Release';
+      document.getElementById('edCrumb').textContent='SPRINT 56 (PUBLISHED)';
+      document.getElementById('edSub').textContent='Published Nov 20, 2026 · editing a live release.';
+      status.className='pill pub';status.textContent='Published';
+    }else{
+      hist.classList.add('hidden');
+      document.getElementById('edTitle').textContent='Sprint 57 Release';
+      document.getElementById('edCrumb').textContent='SPRINT 57';
+      document.getElementById('edSub').textContent='Released Dec 7, 2026 · edit each section, then approve to publish.';
+      status.className='pill review';status.textContent='In review';
+    }
+  }
+
+  function toggleEdit(key){
+    var sect=document.querySelector('.sect[data-key="'+key+'"]');
+    var editing=sect.classList.toggle('editing-on');
+    var bar=sect.querySelector('[data-editbar]');
+    var note=sect.querySelector('[data-note]');
+    var btn=document.getElementById('btn-'+key);
+    if(editing){
+      bar.classList.remove('hidden');
+      note.classList.add('editing');
+      note.querySelector('.txt').setAttribute('contenteditable','true');
+      btn.classList.add('hidden');
+    }else{ closeEdit(key); }
+  }
+  function closeEdit(key){
+    var sect=document.querySelector('.sect[data-key="'+key+'"]');
+    sect.classList.remove('editing-on');
+    sect.querySelector('[data-editbar]').classList.add('hidden');
+    var note=sect.querySelector('[data-note]');
+    note.classList.remove('editing');
+    note.querySelector('.txt').removeAttribute('contenteditable');
+    document.getElementById('btn-'+key).classList.remove('hidden');
+  }
+  function cancelEdit(key){ closeEdit(key); }
+
+  function addShot(key){
+    var shots=document.querySelector('.sect[data-key="'+key+'"] [data-shots]');
+    if(shots.children.length>=2)return;
+    var d=document.createElement('div');d.className='shot';
+    d.innerHTML=SHOT_SVG+'<div class="cap">📍 Where to find it — '+(key==='agent'?'Agent Dashboard':key==='imo'?'IMO Dashboard':key==='client'?'Servicing Portal':'Admin › Documents')+'</div>';
+    shots.appendChild(d);
+  }
+
+  function saveSection(key){
+    closeEdit(key);
+    logAdd((state.mode==='historical'?'Edited published':'Edited')+' <b>'+cap(key)+'</b> section'+(state.mode==='historical'?' — change is universal, users will see it':''));
+    toast('Saved '+cap(key)+' section');
+  }
+
+  function saveDraft(){
+    var b=document.getElementById('draftBanner');
+    document.getElementById('draftTime').textContent=nowStr();
+    b.classList.remove('hidden');
+    var status=document.getElementById('edStatus');
+    if(state.mode!=='historical'){status.className='pill draft';status.textContent='Draft';}
+    logAdd('Saved draft');
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+
+  /* approve */
+  function openApprove(){document.getElementById('approveScrim').classList.add('open');resetTargets();}
+  function resetTargets(){document.querySelectorAll('#approveScrim .target').forEach(function(t){t.classList.remove('done')});document.getElementById('apBtn').disabled=false;document.getElementById('apBtn').textContent='✓ Approve & publish';}
+  function runApprove(){
+    var targets=document.querySelectorAll('#approveScrim .target');
+    document.getElementById('apBtn').disabled=true;document.getElementById('apBtn').textContent='Publishing…';
+    targets.forEach(function(t,i){setTimeout(function(){t.classList.add('done');},250*(i+1));});
+    setTimeout(function(){
+      document.getElementById('apBtn').textContent='✓ Published';
+      var status=document.getElementById('edStatus');status.className='pill pub';status.textContent='Published';
+      logAdd('<b>Approved &amp; published</b> — portals, Confluence hub, emailed ilia-admins group');
+      state.approved=true;
+      document.getElementById('navBadge').classList.add('hidden');
+      setTimeout(function(){closeModal('approveScrim');toast('Published to all destinations');},700);
+    },250*targets.length+400);
+  }
+
+  /* preview with hierarchy */
+  function openPreview(type){
+    var sc=document.getElementById('previewScrim');
+    document.getElementById('pvSub').textContent='What’s New — as seen by a '+cap(type);
+    document.getElementById('pvBody').innerHTML=buildPreview(type);
+    sc.classList.add('open');
+  }
+  function buildPreview(type){
+    var agent='<b>Symetra joins the Kai-Zen carrier lineup.</b> A new banner on your dashboard — click “Explore the Product” to see the Symetra resources.';
+    var imo='<b>Symetra added</b> to the carrier lineup across your agents’ dashboards.';
+    var client='Minor servicing-portal improvements and fixes.';
+    var admin='<b>Request Signature (early access)</b> from the Documents tab.';
+    var g='';
+    var top='<div class="pv-portal"><div class="pv-top">📣 What’s New <span class="role">'+cap(type)+' portal</span></div><div class="pv-body"><div class="pv-rel">Sprint 57 · Dec 7, 2026</div>';
+    function grp(color,label,items){var h='<div class="pv-group"><h4><span class="dotx" style="background:'+color+'"></span>'+label+'</h4>';items.forEach(function(it){h+='<div class="pv-item">'+it+'</div>';});return h+'</div>';}
+    if(type==='client'){ g=grp('var(--client)','For you',[client]); }
+    if(type==='agent'){ g=grp('var(--agent)','For you',[agent])+grp('var(--client)','For your clients',[client]); }
+    if(type==='imo'){ g=grp('var(--imo)','For you',[imo])+grp('var(--agent)','For your agents',[agent])+grp('var(--client)','For your clients',[client]); }
+    return top+g+'</div></div>';
+  }
+
+  /* log + helpers */
+  function logAdd(html){
+    var rows=document.getElementById('logRows');
+    var d=document.createElement('div');d.className='logrow';
+    d.innerHTML='<div class="d"></div><div><div class="lt">'+html+'</div><div class="lm">Jamin Austin · Dec 7, 2026 · '+nowStr()+'</div></div>';
+    rows.insertBefore(d,rows.firstChild);
+  }
+  function toast(msg){
+    var t=document.createElement('div');t.textContent='✓ '+msg;
+    t.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#13233b;color:#fff;padding:11px 18px;border-radius:10px;font-size:13px;font-weight:600;z-index:90;box-shadow:0 8px 24px rgba(0,0,0,.3)';
+    document.body.appendChild(t);setTimeout(function(){t.style.opacity='0';t.style.transition='opacity .4s';},1600);setTimeout(function(){t.remove();},2100);
+  }
+  function closeModal(id){document.getElementById(id).classList.remove('open');}
+  function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+  function nowStr(){var d=new Date();var h=d.getHours(),m=d.getMinutes();var ap=h>=12?'PM':'AM';h=h%12||12;return h+':'+(m<10?'0':'')+m+' '+ap;}
+
+  function startOver(){
+    closeModal('approveScrim');closeModal('previewScrim');
+    ['admin','agent','imo','client'].forEach(function(k){
+      closeEdit(k);
+      var shots=document.querySelector('.sect[data-key="'+k+'"] [data-shots]');if(shots)shots.innerHTML='';
+    });
+    document.getElementById('draftBanner').classList.add('hidden');
+    document.getElementById('histBanner').classList.add('hidden');
+    document.getElementById('navBadge').classList.remove('hidden');
+    document.getElementById('logRows').innerHTML='<div class="logrow"><div class="d"></div><div><div class="lt"><b>Release notes generated</b> from Jira (Sprint 57) and drafted in plain English</div><div class="lm">system · Dec 7, 2026 · 9:02 AM</div></div></div>';
+    state={mode:'review',approved:false};
+    goList();
+  }
+</script>
+</body>
+</html>
