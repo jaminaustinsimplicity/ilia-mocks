@@ -822,7 +822,7 @@ var WF={
         {choice:"amt",label:"Amount",opts:["40,000.00","20,000.00"]},
         {info:'<p class="wf-note">Works like a giftor paying a loved one’s policy in Gift Wealth Transfer. The payment is logged as <b>paid by the authorized signer</b>.</p>'},{oq:"Can an entity settlor pay from a business or trust account? Today’s wire rule is personal accounts of the insured or settlor only."}]}];
       if(v.method==="Personal Check") a.push({t:"Mail your check",b:[{info:'<p>Make the check payable to <b>Kai-Zen Plan Servicing</b> and write policy number <b>'+esc(pol.id)+'</b> in the memo.</p><div class="wf-kv"><span>Mail to</span><b>Simplicity-NIW, Attn: Kai-Zen Servicing<br>PO Box 1234, Sample City, NE 68000</b></div>'},{confirm:"ok1",text:"I’ll mail a check from my own personal account."}]});
-      else if(v.method==="Wire Transfer") a.push({t:"Wire instructions",b:[{info:'<div class="wf-kv"><span>Bank</span><b>Sample National Bank</b><span>ABA routing</span><b>•••••0025</b><span>Account</span><b>••••••7781</b><span>Reference</span><b>'+esc(pol.id)+' · '+esc(pol.insured)+'</b></div><p class="wf-note">Funds must come from a personal account owned by the insured and/or the settlor, not a business or trust account (ILIA’s current wire rule).</p>'},{confirm:"ok1",text:"I’ll send the wire from my own personal account."}]});
+      else if(v.method==="Wire Transfer") a.push({t:"Wire instructions",b:[{info:'<div class="wf-kv"><span>Bank</span><b>Sample National Bank</b><span>ABA routing</span><b>•••••0025</b><span>Account</span><b>••••••7781</b><span>Reference</span><b>'+esc(pol.id)+' · '+esc(pol.insured)+'</b></div><p class="wf-note">Funds must come from a personal account owned by the insured and/or the settlor. If the settlor is an entity, a business or trust account is also allowed (decided 12/8).</p>'},{confirm:"ok1",text:"I’ll send the wire from my own personal account."}]});
       else if(v.method) a.push({t:"Your bank account",b:[{fields:[["holder","Account holder",signerName()],["routing","Routing number","111000025"],["acct","Account number","••••••4410"]]},{choice:"atype",label:"Account type",opts:["Checking","Savings"]},{confirm:"ok1",text:"I authorize a one-time ePay debit from this account."}]});
       a.push({t:"Review",b:[{review:1}]});
       return a;},
@@ -1182,7 +1182,7 @@ var SCREENS={
       if(can("payA")){
         payCard='<div class="card2"><h3>Make a payment</h3><p class="note">Pay this contribution from your own account.</p>'+
           '<div class="row2"><select class="sel" aria-label="Payment method"><option>Personal Check</option><option>Wire Transfer</option><option>Single ePay Payment</option></select><button class="btn primary" data-act="mock">Payment Options</button></div>'+
-          '<div class="callout">Funds must come from a personal account owned by the insured and/or the settlor of the trust, not a business or trust account (ILIA’s current wire rule).'+(ent?' <b>This settlor is an entity</b>, so see open question 2.':'')+'</div></div>';
+          '<div class="callout">Funds must come from a personal account owned by the insured and/or the settlor of the trust.'+(ent?' <b>This settlor is an entity</b>, so a business or trust account is also allowed (decided 12/8).':'')+'</div></div>';
       } else {
         payCard='<div class="card2"><h3>Who pays this contribution</h3><p class="note" style="margin:0">'+(choice.payA==="Not decided"?'<span class="tag t-ask">To decide</span> Whether you can pay from the portal is still being decided. For now, payments are made by the insured.':'Payments are made by the insured. You’ll see each one here once it’s received.')+'</p><p class="note">Questions? niw.info@simplicitygroup.com · 800-294-9940 ext. 807</p></div>';
       }
@@ -1260,7 +1260,6 @@ function spark(){return '<svg viewBox="0 0 300 90" class="spark" role="img" aria
 /* Open questions under each screen */
 var OPENQ={
   sign:["<b>Trustee step (Mohit, E6):</b> does Provident sign in the same DocuSign envelope, right after the authorized signer?"],
-  pay:["<b>Entity settlors:</b> ILIA’s rule today is personal accounts only. Can an entity pay the employer contribution from a business or trust account?"],
   docs:["<b>Enrollment documents:</b> the application includes the insured’s medical and financial answers. Should the authorized signer see a redacted version, only the policy and illustration, or none?"],
   ar:["<b>Annual Review:</b> it’s admin-only in ILIA today. Show it to authorized signers at the same time it goes live for insureds?"],
   ins:["<b>Insured details the signer sees:</b> proposal is name, masked date of birth, city and state only. Confirm."]
@@ -1270,7 +1269,7 @@ var DECIDED_Q={
   sign:["Insured-started requests go to the signer’s Action Items; the signer approves and signs (11/2).","The insured is emailed about their own requests (#58, #59, #60).","The signer can decline; the insured sees “Not approved” (11/2).","Signed copies: “View signed copy” on each finished item.","Reminders: DocuSign’s existing reminder settings (no new ILIA rule for MVP).","DocuSign first; the form builder comes in Phase 2 (11/16)."],
   home:["The relation to the insured is kept per settlor record.","Policies not yet in force show greyed out and can’t be opened.","No search or grouping for MVP."],
   dash:["Policy screens mirror ILIA client servicing as-is (value cards and quick links), with signer gating."],
-  pay:["The signer can make payments (GWT giftor model). Settlor is an entity: the insured can pay client contributions (11/4).","Receipt goes to whoever paid.","The signer uses their own saved payment method; the insured’s recurring ePay is view only for the signer.","Bank leverage shows as in ILIA today."],
+  pay:["The signer can make payments (GWT giftor model). Settlor is an entity: the insured can pay client contributions (11/4).","Receipt goes to whoever paid.","The signer uses their own saved payment method; the insured’s recurring ePay is view only for the signer.","Bank leverage shows as in ILIA today.","Entity settlor: can pay from a business or trust account (12/8)."],
   docs:["“Settlor Documents” replaces Personal Documents for the signer; the insured’s ID and residence documents are hidden.","The signer can upload trust, entity and ID documents; NIW reviews them (emails #8–#10).","Signed items: “View signed copy” in Action Items."],
   ar:["Bank loan amounts show as in ILIA today (the trust owns the policy). Annual review calls are out of scope."],
   perf:["Allocation changes: the authorized signer requests and signs them; replaces the carrier form emailed to NIW (11/16).","Index allocation cards stay admin-only, as today. Performance notices go to the insured, as today."],
